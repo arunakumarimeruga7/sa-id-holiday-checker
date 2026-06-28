@@ -1,0 +1,90 @@
+<template>
+    <div class="container">
+        <!-- Info Section -->
+        <div class="info-section">
+            <h1>SA ID Holiday Checker</h1>
+            <p>Enter your South African ID number to discover public holidays 
+               that fall on your birth year. Your ID number encodes your date 
+               of birth, gender, and citizenship status.</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <lightning-input
+                type="text"
+                label="South African ID Number"
+                placeholder="Enter 13-digit SA ID Number"
+                value={idNumber}
+                onchange={handleIDChange}
+                maxlength="13"
+                message-when-value-missing="Please enter your SA ID number."
+            ></lightning-input>
+
+            <template if:true={errorMessage}>
+                <p class="error-message">{errorMessage}</p>
+            </template>
+
+            <lightning-button
+                label="Search"
+                variant="brand"
+                onclick={handleSearch}
+                disabled={isSearchDisabled}
+                class="search-btn"
+            ></lightning-button>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <lightning-spinner
+                alternative-text="Loading"
+                size="medium"
+            ></lightning-spinner>
+        </template>
+
+        <!-- Results Section -->
+        <template if:true={showResults}>
+            <div class="results-section">
+                <!-- Decoded ID Info -->
+                <div class="decoded-info">
+                    <h2>ID Information</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Date of Birth</span>
+                            <span class="info-value">{decodedDOB}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Gender</span>
+                            <span class="info-value">{decodedGender}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">SA Citizen</span>
+                            <span class="info-value">{decodedCitizen}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Search Count</span>
+                            <span class="info-value">{searchCount}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holidays List -->
+                <div class="holidays-section">
+                    <h2>Public Holidays in {birthYear}</h2>
+                    <template if:true={hasHolidays}>
+                        <div class="holidays-grid">
+                            <template for:each={holidays} for:item="holiday">
+                                <div key={holiday.date} class="holiday-card">
+                                    <span class="holiday-date">{holiday.date}</span>
+                                    <span class="holiday-name">{holiday.name}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template if:false={hasHolidays}>
+                        <p>No holidays found for this year.</p>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
